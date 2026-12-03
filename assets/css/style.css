@@ -494,6 +494,8 @@ html.taplink-on body{overflow:hidden}
 .process__link:focus-visible .process__title{color:var(--accent-coral)}
 .process__link:hover .process__num,
 .process__link:focus-visible .process__num{color:var(--accent-scan)}
+/* external-source label pinned to the card bottom (about timeline) */
+.process__link .link-arrow{margin-top:auto;padding-top:var(--space-4);align-self:flex-start}
 .process__num{
   font-family:var(--font-information);font-size:var(--type-data-sm);letter-spacing:var(--tracking-label);
   color:var(--fg-faint);text-transform:uppercase;
