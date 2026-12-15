@@ -231,10 +231,6 @@ ROWS = [
           'ไซต์ริมแม่น้ำที่ทำแผนที่ 3 มิติจากการสแกน LiDAR: ค้นหาบังกะโล แคมป์ปิ้ง ซาวน่า และฮัมมัม เปิดเส้นชั้นความสูง และวัดระยะกับพื้นที่',
           'Участок у реки в 3D по данным LiDAR-скана: ищите бунгало, кемпинг, баню и хамам, включайте горизонтали, измеряйте расстояния и площади.'),
     ('t', 'LiDAR · Contours · Concept layout', 'LiDAR · เส้นชั้นความสูง · ผังแนวคิด', 'LiDAR · Горизонтали · Концепт-планировка'),
-    # ---- Gaussian page: Bamboo Land scan card
-    ('s', 'alt="Gaussian Splatting scan of Bamboo Land, Koh Phangan"', 'alt="สแกน Gaussian Splatting ของ Bamboo Land เกาะพะงัน"', 'alt="Gaussian Splatting-скан Bamboo Land, Пханган"'),
-    ('s', 'aria-label="Load the interactive 3D scan of Bamboo Land"', 'aria-label="โหลดสแกน 3 มิติแบบโต้ตอบของ Bamboo Land"', 'aria-label="Загрузить интерактивный 3D-скан Bamboo Land"'),
-    ('s', 'The Bamboo Land site captured as an explorable Gaussian Splatting scene.', 'ไซต์ Bamboo Land ที่บันทึกเป็นฉาก Gaussian Splatting ให้สำรวจได้', 'Участок Bamboo Land, снятый как сцена Gaussian Splatting, которую можно исследовать.'),
 ]
 
 
