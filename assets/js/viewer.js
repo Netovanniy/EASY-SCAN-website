@@ -21,6 +21,21 @@ document.querySelectorAll("[data-viewer]").forEach(function (root) {
     started = true;
     root.classList.add("is-live");
     if (coarse.matches) setMax(true);
+    if (root.dataset.embed) {
+      /* self-contained map page (e.g. Bamboo Land): host it in an iframe */
+      const ui = root.querySelector(".viewer__ui");
+      const frame = document.createElement("iframe");
+      frame.className = "viewer__frame";
+      frame.title = root.dataset.embedTitle || "Interactive 3D map";
+      frame.allow = "fullscreen";
+      frame.addEventListener("load", function () {
+        root.classList.add("is-ready");
+        if (ui) ui.hidden = false;
+      });
+      frame.src = root.dataset.embed;
+      root.appendChild(frame);
+      return;
+    }
     try {
       const core = await import("./viewer-core.js" + version);
       await core.createViewer(root);
