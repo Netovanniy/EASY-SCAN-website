@@ -185,7 +185,29 @@ def build_base(src):
         '#layers{font-size:11px;max-width:230px}#layers p{font-size:10px}#layers label{min-height:32px;gap:8px}'
         'input[type=radio],input[type=checkbox]{width:15px;height:15px}'
         '#card,#meas{font-size:11px;width:min(300px,calc(100% - 86px))}#card h3{font-size:16px}#card .en,#meas p{font-size:10px}'
+        # fonts: Andale Mono for all running text (legend items, pins, badges); Tactic Sans only for buttons + headings
+        '#list button:not([data-t]){font-family:var(--fi);font-weight:400;letter-spacing:0;text-transform:none;font-size:12px}'
+        '#list i{font-family:var(--fi);font-weight:400}'
+        '.pin{font-family:var(--fi);font-weight:400;letter-spacing:0;text-transform:none}.pin i{font-family:var(--fi)}'
+        # accordion headers
+        '#list h2{margin:0;border-top:1px solid var(--line)}#list h2:first-child{border-top:0}'
+        '#list h2 button{justify-content:space-between;min-height:38px;font-size:11px;color:var(--ink)}'
+        '#list h2 button::after{content:"";flex:none;width:6px;height:6px;margin:0 3px 3px 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .2s}'
+        '#list h2 button[aria-expanded=true]::after{transform:rotate(45deg);margin-bottom:5px}'
+        '#list ul{padding:4px 12px 10px;font-size:11px}#list li{min-height:26px}'
         '</style>'))
+    # --- legend accordion
+    s = must_sub(s, "let grp=null;const drawList=()=>{", "let grp=null,lastSel=null;const op=new Set();const drawList=()=>{if(sel&&sel!==lastSel){const n=G.findIndex(g=>g[1].includes(sel));if(n>=0)op.add('g'+n)}lastSel=sel;")
+    s = must_sub(s, 'if(f.length)h+=`<h2><button data-g="${n}" aria-current="${grp===n}">${g}</button></h2>`+f.map(',
+                 'if(f.length){const o=!!q||op.has(\'g\'+n);h+=`<h2><button data-t="g${n}" aria-expanded="${o}">${g}</button></h2>`+(o?f.map(')
+    s = must_sub(s, "${s.t}</button>`).join('')});", "${s.t}</button>`).join(''):'')}});")
+    s = must_sub(s, "if(m.length)h+='<h2>Ориентиры</h2>'+m.map(",
+                 "if(m.length){const o=!!q||op.has('o');h+=`<h2><button data-t=\"o\" aria-expanded=\"${o}\">Ориентиры</button></h2>`+(o?m.map(")
+    s = must_sub(s, "${s.t.replace('← ','')}</button>`).join('');", "${s.t.replace('← ','')}</button>`).join(''):'')};")
+    s = must_sub(s, "h+='<h2>Обозначения</h2><ul>", "h+=`<h2><button data-t=\"k\" aria-expanded=\"${op.has('k')}\">Обозначения</button></h2>`+(op.has('k')?'<ul>")
+    s = must_sub(s, "Настилы и конструкции</li></ul>';", "Настилы и конструкции</li></ul>':'');")
+    s = must_sub(s, "const g=e.target.closest('[data-g]'),o=e.target.closest('[data-o]');",
+                 "const tg=e.target.closest('[data-t]');if(tg){const k=tg.dataset.t;op.has(k)?op.delete(k):op.add(k);drawList();return}const g=null,o=e.target.closest('[data-o]');")
     # --- no separate Contours button: it is already a checkbox in the Layers panel
     s = must_sub(s, '<button id="cont" aria-pressed="true">Контуры</button>', '')
     s = must_sub(s, "$('#cont').setAttribute('aria-pressed',v);", '')
