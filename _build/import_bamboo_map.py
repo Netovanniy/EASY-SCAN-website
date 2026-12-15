@@ -177,6 +177,19 @@ def build_base(src):
     s = must_sub(s, '#list h2 button{font-weight:500;color:var(--dim)}', '#list h2 button{color:var(--dim)}')
     s = s.replace('#0c100e', '#07090a')          # map / pin background = frame colour
     s = must_sub(s, '#tools{top:14px;right:14px}', '#tools{top:14px;right:66px}')   # room for the site's fullscreen button
+    # --- smaller type in the legend list and the drop-down panels (Layers, object card, ruler)
+    s = must_sub(s, '</style>', (
+        '#list button{font-size:10px;min-height:32px;gap:8px}#list h2{font-size:10px}#list h2:not(:has(button)){margin:16px 12px 4px}'
+        '#list i{width:18px;height:18px;font:500 10px/18px var(--fs)}#list .none{font-size:11px}'
+        '#q{font-size:11px;min-height:36px}'
+        '#layers{font-size:11px;max-width:230px}#layers p{font-size:10px}#layers label{min-height:32px;gap:8px}'
+        'input[type=radio],input[type=checkbox]{width:15px;height:15px}'
+        '#card,#meas{font-size:11px;width:min(300px,calc(100% - 86px))}#card h3{font-size:16px}#card .en,#meas p{font-size:10px}'
+        '</style>'))
+    # --- no separate Contours button: it is already a checkbox in the Layers panel
+    s = must_sub(s, '<button id="cont" aria-pressed="true">Контуры</button>', '')
+    s = must_sub(s, "$('#cont').setAttribute('aria-pressed',v);", '')
+    s = must_sub(s, "$('#cont').onclick=()=>showC(!L.cont.visible);", '')
     # --- data: land.json meta + land.bin
     s = must_sub(s, "const files=['land.json','contours.json',`scan0${sf}.webp`,`scan1${sf}.webp`,'sauna.webp','ground.webp','patch.json'],total=(small?16.5:22.6)*1e6;",
                  "const files=['land.json','contours.json',`scan0${sf}.webp`,`scan1${sf}.webp`,'sauna.webp','ground.webp','patch.json','land.bin'],total=(small?__TS__:__TL__)*1e6;")

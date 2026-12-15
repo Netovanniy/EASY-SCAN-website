@@ -64,12 +64,12 @@ aside.show{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #0009}
 #open{display:block}}
 @media(max-width:620px){#tools{top:66px;left:14px;right:auto}#layers{top:118px;left:14px;right:auto}button{padding:0 12px}h1{font-size:24px}.pin{font-size:15px}#card,#meas{left:10px;bottom:10px;padding:14px 16px 8px}#zoom{right:10px;bottom:10px}#fov{left:14px;right:auto;bottom:auto;top:118px;z-index:3}#fr{width:110px}#scale{right:14px;bottom:auto;top:130px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+#list button{font-size:10px;min-height:32px;gap:8px}#list h2{font-size:10px}#list h2:not(:has(button)){margin:16px 12px 4px}#list i{width:18px;height:18px;font:500 10px/18px var(--fs)}#list .none{font-size:11px}#q{font-size:11px;min-height:36px}#layers{font-size:11px;max-width:230px}#layers p{font-size:10px}#layers label{min-height:32px;gap:8px}input[type=radio],input[type=checkbox]{width:15px;height:15px}#card,#meas{font-size:11px;width:min(300px,calc(100% - 86px))}#card h3{font-size:16px}#card .en,#meas p{font-size:10px}</style></head><body>
 <aside id="side"><header><h1>Bamboo Land</h1><p>3,704.36 m² between the river and the road</p></header>
 <input id="q" type="search" placeholder="Search the legend" aria-label="Search the legend"><nav id="list" aria-label="Legend"></nav></aside>
 <main id="map"><div id="pins"></div>
 <div class="bar" id="views"><button id="open">Legend</button><button data-v="iso" aria-pressed="true">3D</button><button data-v="top" aria-pressed="false">Top</button><button data-v="river" aria-pressed="false">River</button></div>
-<div class="bar" id="tools"><button id="ruler" aria-pressed="false">Ruler</button><button id="cont" aria-pressed="true">Contours</button><button id="lay" aria-expanded="false">Layers</button></div>
+<div class="bar" id="tools"><button id="ruler" aria-pressed="false">Ruler</button><button id="lay" aria-expanded="false">Layers</button></div>
 <div id="layers" hidden></div>
 <div class="bar" id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 <div class="bar" id="fov"><label for="fr">Field of view <output id="fo">35°</output></label><input id="fr" type="range" min="15" max="90" value="35"><button id="f0" aria-label="Reset to 35°">↺</button></div>
@@ -220,7 +220,7 @@ async function start(){
  // слои
  $('#layers').innerHTML=[['cont','Contours, 0.5 m step'],['fill','Scan gap fill'],['models','Added models'],['river','River'],['line','Boundary and measurements'],['pins','Labels']].map(a=>`<label><input type="checkbox" id="l-${a[0]}" checked>${a[1]}</label>`).join('')+'<fieldset><legend>Base</legend><label><input type="radio" name="base" id="b-scan" checked>Photo scan</label><label><input type="radio" name="base" id="b-relief">Relief diagram</label></fieldset><p>Heights are measured from the lowest surveyed point. Pale stretches of the lines are reconstructed: there are buildings or gaps in the scan. The ground in the gaps is filled in too.</p>';
  $('#layers').onchange=e=>{const k=e.target.id.slice(2);if(e.target.type=='radio'){L.scan.visible=k=='scan';L.relief.visible=!L.scan.visible;L.fill.visible=L.scan.visible&&$('#l-fill').checked}else if(k=='fill')L.fill.visible=e.target.checked&&L.scan.visible;else if(k=='cont')showC(e.target.checked);else if(k=='pins')on.pins=e.target.checked;else L[k].visible=e.target.checked;dirty=true};
- const showC=v=>{L.cont.visible=v;$('#l-cont').checked=v;$('#cont').setAttribute('aria-pressed',v);dirty=true};$('#cont').onclick=()=>showC(!L.cont.visible);
+ const showC=v=>{L.cont.visible=v;$('#l-cont').checked=v;dirty=true};
  $('#lay').onclick=()=>{const h=$('#layers').hidden;$('#layers').hidden=!h;$('#lay').setAttribute('aria-expanded',h)};
  // линейка
  let rule=false,pts=[];const mg=new T.Group();scene.add(mg);const ptex=new T.PointsMaterial({color:'#f3ee4a',size:11,sizeAttenuation:false,depthTest:false,transparent:true});
