@@ -18,7 +18,8 @@ export async function createViewer(root) {
     lat: +ds.lat, lng: +ds.lng, tz: +ds.tz, north: +(ds.north || 0),
     files: { drone: ds.drone, lidar: ds.lidar },
     units: ds.units || null, zoom: +(ds.zoom || 1) || 1, elev: +(ds.elev || 0) || 0, pan: +(ds.pan || 0) || 0,
-    overlay: ds.overlay ? { url: ds.overlay, reg: ds.overlayReg.split(",").map(Number) } : null
+    overlay: ds.overlay ? { url: ds.overlay, reg: ds.overlayReg.split(",").map(Number) } : null,
+    panos: ds.panos || null
   };
   const nParam = new URLSearchParams(location.search).get("n");
   if (nParam !== null && nParam !== "" && !isNaN(+nParam)) SITE.north = +nParam;
@@ -190,6 +191,31 @@ export async function createViewer(root) {
   world.rotation.y = -SITE.north * rad;
   world.updateMatrixWorld(true);
 
+  // the boundary is a ribbon about 1.7 m tall: from eye level it reads as a wall, so
+  // viewpoints show only its lower edge as a thin line
+  let inPanoView = false, boundaryLine = null;
+  if (SITE.panos) {
+    const pts = [], a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (const o of bm) {
+      const pos = o.geometry.attributes.position, all = [];
+      for (let i = 0; i < pos.count; i++) all.push(world.worldToLocal(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)));
+      const lower = v => all.some(q => q.y - v.y > 1 && q.y - v.y < 2.5 && Math.hypot(q.x - v.x, q.z - v.z) < 1.2);
+      const edges = new THREE.EdgesGeometry(o.geometry, 1).attributes.position;
+      for (let i = 0; i < edges.count; i += 2) {
+        world.worldToLocal(a.fromBufferAttribute(edges, i).applyMatrix4(o.matrixWorld));
+        world.worldToLocal(b.fromBufferAttribute(edges, i + 1).applyMatrix4(o.matrixWorld));
+        if (lower(a) && lower(b)) pts.push(a.clone(), b.clone());
+      }
+    }
+    boundaryLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: C_BOUNDARY, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false }));
+    boundaryLine.renderOrder = 6; boundaryLine.visible = false; world.add(boundaryLine);
+  }
+  const showBoundary = on => {
+    if (boundary) boundary.visible = on && !inPanoView;
+    if (boundaryLine) boundaryLine.visible = on && inPanoView;
+  };
+
   /* ---------- optional third-party survey overlay (registered to the model) ---------- */
   if (SITE.overlay) {
     const [tx, ty, sc, rot, x0, y0, w, h] = SITE.overlay.reg, c = Math.cos(rot), sn = Math.sin(rot);
@@ -341,8 +367,8 @@ export async function createViewer(root) {
     $("fovVal").textContent = nf + "°";
   };
   root.querySelectorAll("[data-proj]").forEach(b => { b.onclick = () => setProjection(b.dataset.proj); });
-  $("vTop").onclick = viewTop;
-  $("v3d").onclick = view3d;
+  $("vTop").onclick = () => { if (panos) panos.close(); viewTop(); };
+  $("v3d").onclick = () => { if (panos) panos.close(); view3d(); };
 
   /* ---------- legend ---------- */
   const state = { mode: 0, contours: false, path: true, measure: false, boundary: true, survey: false, units: false };
@@ -475,8 +501,22 @@ export async function createViewer(root) {
   });
   const tBoundary = $("tBoundary"), tContours = $("tContours"), tPath = $("tPath"), tMeasure = $("tMeasure"), tOverlay = $("tOverlay");
   const tUnits = $("tUnits");
+  // a villa drawn around the viewpoint would put the camera indoors, so it is hidden there
+  let unitsObj = null, viewEye = null;
+  function cullUnits() {
+    if (!unitsObj) return;
+    const p = new THREE.Vector3();
+    for (const u of unitsObj.children) {
+      let b = u.userData.box;
+      if (!b) { b = u.userData.box = new THREE.Box3(); u.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox); } }); }
+      u.visible = true;
+      if (!viewEye) continue;
+      u.updateWorldMatrix(true, false); u.worldToLocal(p.copy(viewEye));
+      u.visible = !(p.x > b.min.x - 2 && p.x < b.max.x + 2 && p.z > b.min.z - 2 && p.z < b.max.z + 2);
+    }
+  }
   if (tUnits && SITE.units) {
-    let unitsObj = null, unitsLoading = null;
+    let unitsLoading = null;
     const mat = new THREE.MeshStandardMaterial({ color: 0xE6E2DA, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
     const loadUnits = () => unitsLoading || (unitsLoading = loadGLTF(SITE.units, () => {}).then(gl => {
       unitsObj = gl.scene;
@@ -489,6 +529,7 @@ export async function createViewer(root) {
         o.castShadow = !glass && o.material.name !== "v_water"; o.receiveShadow = true;
       });
       world.add(unitsObj);
+      cullUnits();
     }).catch(e => { unitsLoading = null; console.error(e); }));
     tUnits.onclick = async () => {
       state.units = !state.units; tUnits.classList.toggle("is-on", state.units);
@@ -498,7 +539,7 @@ export async function createViewer(root) {
     };
   }
   if (tOverlay) tOverlay.onclick = () => { state.survey = ovWanted = !state.survey; tOverlay.classList.toggle("is-on", state.survey); applyOverlay(); renderLegend(); };
-  tBoundary.onclick = () => { state.boundary = !state.boundary; tBoundary.classList.toggle("is-on", state.boundary); if (boundary) boundary.visible = state.boundary; renderLegend(); };
+  tBoundary.onclick = () => { state.boundary = !state.boundary; tBoundary.classList.toggle("is-on", state.boundary); showBoundary(state.boundary); renderLegend(); };
   tContours.onclick = () => { state.contours = !state.contours; U.uContours.value = state.contours ? 1 : 0; tContours.classList.toggle("is-on", state.contours); renderLegend(); };
   tPath.onclick = () => { state.path = !state.path; tPath.classList.toggle("is-on", state.path); update(); };
   const setMeasure = on => { state.measure = on; tMeasure.classList.toggle("is-on", on); $("mhint").classList.toggle("is-show", on); canvas.classList.toggle("is-measuring", on); };
@@ -539,10 +580,38 @@ export async function createViewer(root) {
     skyU.top.value.set(0x070b16).lerp(C_DAY_TOP, day);
     skyU.hor.value.set(0x141c2e).lerp(C_DAY_HOR, day).lerp(C_DUSK_HOR, tw * 0.6);
     skyU.glow.value.copy(C_GLOW).multiplyScalar(0.1 + tw * 0.5);
-    pathGroup.visible = state.path;
-    const sunUp = altDeg > -0.5 && state.path;
+    const inPano = !!(panos && panos.camera());
+    pathGroup.visible = state.path && !inPano;
+    const sunUp = altDeg > -0.5 && state.path && !inPano;
     sunMarker.visible = sunHalo.visible = sunUp;
     if (sunUp) { const o = new THREE.Vector3(center.x, groundY, center.z).addScaledVector(sd, pathR()); sunMarker.position.copy(o); sunHalo.position.copy(o); }
+  }
+
+  /* ---------- 360° viewpoints ---------- */
+  let panos = null;
+  if (SITE.panos) {
+    const hintEl = $("hint"), hintText = () => t(coarse.matches ? "hintTouch" : "hintFine");
+    const outline = [];
+    const lp = boundaryLine.geometry.attributes.position;
+    for (let i = 0; i < lp.count; i++) outline.push(new THREE.Vector3().fromBufferAttribute(lp, i).applyMatrix4(world.matrixWorld));
+    // in a viewpoint the photo replaces sky and ground; the terrain then only writes depth, as a mask
+    const onPano = ({ on, photo, first, eye }) => {
+      const masked = on && photo;
+      root.classList.toggle("is-pano", on);
+      controls.enabled = !on; sky.visible = !masked;
+      inPanoView = on; showBoundary(state.boundary);
+      for (const n in surfaces) if (surfaces[n]) surfaces[n].traverse(o => { if (o.isMesh) o.material.colorWrite = !masked; });
+      if (on && first) { setMeasure(false); $("rail").classList.remove("is-open"); }
+      viewEye = eye ? eye.clone() : null; cullUnits();
+      if (hintEl) hintEl.textContent = on ? t("panoHint") : hintText();
+      update();
+    };
+    root.classList.add("has-panos");
+    import("./viewer-panos.js" + new URL(import.meta.url).search)
+      .then(m => m.createPanos({ root, canvas, world, url: SITE.panos, t, start: +ds.panoStart || 1, outline,
+        toggle: $("tPanos"), photoToggle: $("tPhoto"), lookAt: () => center.clone(), onChange: onPano }))
+      .then(p => { panos = p; api.panos = p; if (ds.startView === "360") p.openDefault(); })
+      .catch(e => console.error(e));
   }
 
   /* ---------- size, visibility, loop ---------- */
@@ -558,14 +627,16 @@ export async function createViewer(root) {
   let last = performance.now();
   function renderFrame() {
     controls.update();
-    tmp.set(0, 1, 0).applyQuaternion(camera.quaternion); camera.getWorldDirection(pv); tmp.add(pv);
+    const view = (panos && panos.camera()) || camera;
+    tmp.set(0, 1, 0).applyQuaternion(view.quaternion); view.getWorldDirection(pv); tmp.add(pv);
     needle.setAttribute("transform", "rotate(" + (-Math.atan2(tmp.x, -tmp.z) / rad).toFixed(1) + " 28 28)");
     for (const s of mSegs) {
       pv.copy(s.a).add(s.b).multiplyScalar(0.5).project(camera);
-      s.el.style.display = pv.z < 1 ? "" : "none";
+      s.el.style.display = pv.z < 1 && view === camera ? "" : "none";
       s.el.style.left = ((pv.x + 1) / 2 * W) + "px"; s.el.style.top = ((1 - pv.y) / 2 * H) + "px";
     }
-    renderer.render(scene, camera);
+    renderer.render(scene, view);
+    if (panos) panos.place(view, W, H);
   }
   renderer.setAnimationLoop(now => {
     const dt = (now - last) / 1000; last = now;

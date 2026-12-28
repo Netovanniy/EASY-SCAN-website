@@ -90,6 +90,58 @@ body.viewer-max{overflow:hidden}
 .vfov input{width:100%;accent-color:var(--accent-scan)}
 .vbtn.vtoggle{display:none}
 
+/* 360° viewpoints: mode switch, numbered markers over the model, thumbnail menu and map */
+.viewer__ui > .vpano-dots{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vpano-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(7,9,10,.72);color:var(--n-white);
+  font-family:var(--font-information);font-size:.625rem;line-height:1;cursor:pointer;pointer-events:auto;transform:scale(var(--k,1))}
+.vpano-dot:hover,.vpano-dot:focus-visible{border-color:var(--accent-scan);color:var(--accent-scan);z-index:1}
+.vpano-dot img{position:absolute;bottom:30px;left:50%;width:160px;max-width:none;height:80px;transform:translateX(-50%);
+  border:1px solid var(--accent-scan);display:none;pointer-events:none}
+.vpano-dot:hover img,.vpano-dot:focus-visible img{display:block}
+.vmode{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px}
+.vmode .vbtn{height:30px;padding:0 14px;font-size:var(--type-label-sm);white-space:nowrap}
+.vpano-strip{position:absolute;left:16px;right:16px;bottom:16px;display:none;align-items:stretch;gap:6px;padding:6px}
+.vpano-arrow{width:30px;padding:0;flex:none;justify-content:center}
+.vpano-list{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.vpano-list::-webkit-scrollbar{display:none}
+.vpano-thumb{flex:none;position:relative;width:104px;height:54px;padding:0;border:1px solid var(--border-faint);background:var(--n-000);cursor:pointer;opacity:.7}
+.vpano-thumb img{width:100%;height:100%;object-fit:cover}
+.vpano-thumb b{position:absolute;left:0;bottom:0;padding:1px 5px;background:rgba(7,9,10,.78);color:var(--n-white);font-family:var(--font-information);font-size:.625rem;font-weight:var(--weight-regular)}
+.vpano-thumb:hover{opacity:1}
+.vpano-thumb[aria-current="true"]{opacity:1;border-color:var(--accent-scan);box-shadow:0 0 0 1px var(--accent-scan)}
+.vpano-thumb[aria-current="true"] b{color:var(--accent-scan)}
+.vpano-map{position:absolute;left:16px;top:96px;width:208px;padding:10px;display:none}
+.vpano-map p{margin:0 0 6px;font-family:var(--font-information);font-size:var(--type-data-sm);color:var(--fg-secondary)}
+.vpano-map svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.vpano-map__edge{fill:none;stroke:var(--boundary-approximate);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.6}
+.vpano-map__cone{fill:var(--accent-scan);opacity:.3}
+.vpano-map__pin{cursor:pointer;outline:none}
+.vpano-map__pin circle{fill:var(--n-white);opacity:.75}
+.vpano-map__pin:hover circle,.vpano-map__pin:focus-visible circle{fill:var(--accent-scan);opacity:1}
+.vpano-map__pin.is-on circle{fill:var(--accent-scan);opacity:1}
+.viewer.has-panos .vmeasure-hint{top:66px}
+.viewer [data-el="tPhoto"]{display:none}
+.viewer.is-pano [data-el="tPhoto"]{display:flex}
+.viewer.is-pano :is(.vtime,.vlegend){display:none}
+.viewer.is-pano .vpano-strip{display:flex}
+.viewer.is-pano .vpano-map{display:block}
+.viewer.is-pano .vrail :is([data-el="tOverlay"],[data-el="tContours"],[data-el="tPath"],[data-el="tPanos"]),
+.viewer.is-pano .vrail .vgrp ~ .vgrp{display:none}
+.viewer.is-pano .vmax{bottom:100px}
+.viewer.is-pano .vhint{bottom:104px;right:64px;max-width:320px}
+@container viewer (max-width:760px){
+  .vmode{top:86px;left:14px;transform:none}
+  .viewer.has-panos .vlegend{top:140px}
+  .vpano-map{top:140px;left:14px;width:132px;padding:8px}
+  .vpano-map p{font-size:.625rem}
+  .vpano-strip{left:8px;right:8px;bottom:8px}
+  .vpano-arrow{display:none}
+  .vpano-thumb{width:88px;height:48px}
+  .viewer.is-pano .vmax{bottom:auto}
+  .viewer.has-panos .vmeasure-hint{top:136px}
+}
+
 /* legend */
 .vlegend{position:absolute;left:16px;top:96px;width:236px;padding:12px 14px;display:none;font-family:var(--font-information);font-size:var(--type-data-sm);line-height:var(--leading-data);color:var(--fg-muted)}
 .vlegend.is-show{display:block}

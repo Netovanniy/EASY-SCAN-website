@@ -15,17 +15,17 @@
 <meta property="og:site_name" content="EASY SCAN">
 <meta property="og:title" content="Eden Project เกาะสมุย | โครงการ 3 มิติแบบโต้ตอบ — EASY SCAN">
 <meta property="og:description" content="การศึกษา 3 มิติแบบโต้ตอบของไซต์พัฒนา 16 ไร่บนเกาะสมุย: โฟโตแกรมเมทรีจากโดรน ผังแม่บทเดิมวางบนภูมิประเทศปัจจุบัน วิลล่า 65 หลัง เส้นชั้นความสูง การวิเคราะห์ความลาดชัน และเส้นทางดวงอาทิตย์">
-<meta property="og:image" content="https://easyscan.asia/assets/img/eden-360.jpg?v=262">
+<meta property="og:image" content="https://easyscan.asia/assets/img/eden-360.jpg?v=265">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="838">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Eden Project เกาะสมุย | โครงการ 3 มิติแบบโต้ตอบ — EASY SCAN">
 <meta name="twitter:description" content="การศึกษา 3 มิติแบบโต้ตอบของไซต์พัฒนา 16 ไร่บนเกาะสมุย: โฟโตแกรมเมทรีจากโดรน ผังแม่บทเดิมวางบนภูมิประเทศปัจจุบัน วิลล่า 65 หลัง เส้นชั้นความสูง การวิเคราะห์ความลาดชัน และเส้นทางดวงอาทิตย์">
-<meta name="twitter:image" content="https://easyscan.asia/assets/img/eden-360.jpg?v=262">
+<meta name="twitter:image" content="https://easyscan.asia/assets/img/eden-360.jpg?v=265">
 <script>document.documentElement.className+=" js";</script>
-<link rel="stylesheet" href="/design-system/styles.css?v=262">
-<link rel="stylesheet" href="/assets/css/style.css?v=262">
-<link rel="stylesheet" href="/assets/css/viewer.css?v=262">
+<link rel="stylesheet" href="/design-system/styles.css?v=265">
+<link rel="stylesheet" href="/assets/css/style.css?v=265">
+<link rel="stylesheet" href="/assets/css/viewer.css?v=265">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -111,7 +111,7 @@
 </nav>
 <main id="main">
   <section class="page-hero">
-    <div class="page-hero__media page-hero__media--pano"><img src="/assets/img/eden-360-hero.jpg?v=262" alt="ภาพพาโนรามา 360° จากไซต์ Eden Project เกาะสมุย" width="2400" height="1200"></div>
+    <div class="page-hero__media page-hero__media--pano"><img src="/assets/img/eden-360-hero.jpg?v=265" alt="ภาพพาโนรามา 360° จากไซต์ Eden Project เกาะสมุย" width="2400" height="1200"></div>
     <div class="wrap wrap--wide">
       <p class="breadcrumb"><a href="/th/">หน้าแรก</a><span>/</span> <a href="/th/projects">โครงการ</a> <span>/</span> Eden Project</p>
       <h1 class="page-hero__title">Eden Project</h1>
@@ -135,14 +135,16 @@
   <div class="viewer" data-viewer data-lat="9.510691" data-lng="100.048637" data-tz="7" data-north="227.5" data-zoom="1.5" data-elev="52"
        data-drone="/assets/models/eden/drone.glb?v=1"
        data-units="/assets/models/eden/units.glb?v=3"
+       data-panos="/assets/models/eden/panos.json?v=3" data-pano-start="10"
        data-overlay="/assets/models/eden/plan.webp?v=2" data-overlay-color="#fff" data-overlay-reg="5670.790,2371.983,30.31285,1.5707963,650,1450,10500,4800">
     <canvas class="viewer__canvas" data-el="canvas" role="img" aria-label="โมเดล 3 มิติแบบโต้ตอบของไซต์ Eden Project เกาะสมุย"></canvas>
     <div class="viewer__poster" data-el="poster">
-      <img src="/assets/img/eden-360.jpg?v=262" alt="" width="1600" height="840">
+      <img src="/assets/img/eden-360.jpg?v=265" alt="" width="1600" height="840">
       <div class="viewer__poster-body">
         <button class="btn btn--primary" type="button" data-el="start">สำรวจแบบ 3 มิติ
           <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <span class="viewer__poster-meta">3 มิติแบบโต้ตอบ · โฟโตแกรมเมทรี + ผังแม่บท</span>
+        <button class="btn btn--ghost" type="button" data-el="startPano">มุมมอง 360°</button>
+        <span class="viewer__poster-meta">3 มิติแบบโต้ตอบ · ผังแม่บท + มุมมอง 360°</span>
       </div>
     </div>
     <div class="viewer__loader"><span data-el="loaderText">กำลังโหลดโมเดล</span><div class="viewer__bar"><i data-el="bar"></i></div></div>
@@ -159,6 +161,8 @@
           <button class="vopt vopt--check is-on" type="button" data-el="tBoundary"><span class="vind"></span>แนวเขตที่ดิน</button>
           <button class="vopt vopt--check" type="button" data-el="tOverlay"><span class="vind"></span>ผังแม่บท</button>
           <button class="vopt vopt--check" type="button" data-el="tUnits"><span class="vind"></span>วิลล่า</button>
+          <button class="vopt vopt--check is-on" type="button" data-el="tPanos"><span class="vind"></span>จุด 360°</button>
+          <button class="vopt vopt--check is-on" type="button" data-el="tPhoto"><span class="vind"></span>ภาพ 360°</button>
           <button class="vopt vopt--check" type="button" data-el="tContours"><span class="vind"></span>เส้นชั้นความสูง</button>
           <button class="vopt vopt--check is-on" type="button" data-el="tPath"><span class="vind"></span>เส้นทางดวงอาทิตย์</button>
         </div>
@@ -217,6 +221,14 @@
       <span data-k="legContourStep">ช่วง {s} {u} เส้นหลักทุก {k} {u}</span>
       <span data-k="hintFine">ลากเพื่อหมุน · ลากด้วยปุ่มขวาเพื่อเลื่อน · คลิกที่โมเดลแล้วเลื่อนล้อเพื่อซูม</span>
       <span data-k="hintTouch">ลากเพื่อหมุน · บีบนิ้วเพื่อซูม</span>
+      <span data-k="modeModel">โมเดล 3 มิติ</span>
+      <span data-k="modePano">มุมมอง 360°</span>
+      <span data-k="panoPoint">มุมมอง 360° · จุดที่ {n}</span>
+      <span data-k="panoPrev">จุดก่อนหน้า</span>
+      <span data-k="panoNext">จุดถัดไป</span>
+      <span data-k="panoMap">แผนที่จุดชมวิว</span>
+      <span data-k="panoLoading">กำลังโหลดภาพพาโนรามา</span>
+      <span data-k="panoHint">ลากเพื่อมองรอบ · เลื่อนหรือจีบนิ้วเพื่อซูม</span>
     </div>
   </div>
     </div>
@@ -229,11 +241,11 @@
         <p class="lead">กรอบเดียวกันสองภาพ: ผังแม่บทที่เขียนไว้ครั้งแรก และเส้นชั้นความสูงของพื้นดินในปัจจุบัน</p>
       </div>
       <figure class="plan-fig reveal">
-        <a href="/assets/img/eden-plan.jpg?v=262" target="_blank" rel="noopener"><img src="/assets/img/eden-plan.jpg?v=262" alt="ผังแม่บทเดิมของ Eden Project: แปลงวิลล่า สระว่ายน้ำ และถนนภายใน" loading="lazy" width="2400" height="1097"></a>
+        <a href="/assets/img/eden-plan.jpg?v=265" target="_blank" rel="noopener"><img src="/assets/img/eden-plan.jpg?v=265" alt="ผังแม่บทเดิมของ Eden Project: แปลงวิลล่า สระว่ายน้ำ และถนนภายใน" loading="lazy" width="2400" height="1097"></a>
         <figcaption>ผังแม่บทเดิม · 65 แปลงวิลล่า</figcaption>
       </figure>
       <figure class="plan-fig reveal">
-        <a href="/assets/img/eden-topo.jpg?v=262" target="_blank" rel="noopener"><img src="/assets/img/eden-topo.jpg?v=262" alt="ภูมิประเทศล่าสุดของไซต์ Eden Project: เส้นชั้นความสูงทุก 0.5 เมตร ในและรอบแนวเขต" loading="lazy" width="2400" height="1097"></a>
+        <a href="/assets/img/eden-topo.jpg?v=265" target="_blank" rel="noopener"><img src="/assets/img/eden-topo.jpg?v=265" alt="ภูมิประเทศล่าสุดของไซต์ Eden Project: เส้นชั้นความสูงทุก 0.5 เมตร ในและรอบแนวเขต" loading="lazy" width="2400" height="1097"></a>
         <figcaption>ภูมิประเทศล่าสุด · เส้นชั้นความสูงทุก 0.5 ม. เส้นหลักทุก 2.5 ม. · ระดับวางแผน</figcaption>
       </figure>
     </div>
@@ -287,7 +299,7 @@
     </div>
   </div>
 </footer>
-<script src="/assets/js/main.js?v=262"></script>
-<script type="module" src="/assets/js/viewer.js?v=262"></script>
+<script src="/assets/js/main.js?v=265"></script>
+<script type="module" src="/assets/js/viewer.js?v=265"></script>
 </body>
 </html>

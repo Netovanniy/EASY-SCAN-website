@@ -245,7 +245,7 @@ ROWS = [
     ('t', 'Photogrammetry · Master plan', 'โฟโตแกรมเมทรี · ผังแม่บท', 'Фотограмметрия · Мастер-план'),
     ('t', 'Topography', 'ภูมิประเทศ', 'Топография'),
     ('t', '0.5 m contours', 'เส้นชั้นความสูงทุก 0.5 ม.', 'Горизонтали через 0,5 м'),
-    ('s', 'Interactive 3D · Photogrammetry + master plan', '3 มิติแบบโต้ตอบ · โฟโตแกรมเมทรี + ผังแม่บท', 'Интерактивное 3D · Фотограмметрия + мастер-план'),
+    ('s', 'Interactive 3D · Master plan + 360° views', '3 มิติแบบโต้ตอบ · ผังแม่บท + มุมมอง 360°', 'Интерактивное 3D · Мастер-план + виды 360°'),
     ('s', 'Koh Samui · 9.5107° N 100.0486° E', 'เกาะสมุย · 9.5107° N 100.0486° E', 'Самуи · 9.5107° N 100.0486° E'),
     ('s', '<span class="vind"></span>Master plan</button>', '<span class="vind"></span>ผังแม่บท</button>', '<span class="vind"></span>Мастер-план</button>'),
     ('s', '<span class="vind"></span>Villas</button>', '<span class="vind"></span>วิลล่า</button>', '<span class="vind"></span>Виллы</button>'),
@@ -264,6 +264,17 @@ ROWS = [
     ('s', 'aria-label="Open the Eden Project case"', 'aria-label="เปิดโครงการ Eden Project"', 'aria-label="Открыть проект Eden Project"'),
     ('t', 'A 16-rai villa development in 3D: the initial master plan over the new terrain, 65 villas, contours, slope analysis and the sun path.', 'โครงการวิลล่า 16 ไร่แบบ 3 มิติ: ผังแม่บทเดิมบนภูมิประเทศปัจจุบัน วิลล่า 65 หลัง เส้นชั้นความสูง ความลาดชัน และเส้นทางดวงอาทิตย์', 'Проект вилл на 16 рай в 3D: первоначальный мастер-план на новом рельефе, 65 вилл, горизонтали, уклоны и путь солнца.'),
     ('t', 'Photogrammetry · Master plan · Terrain analysis', 'โฟโตแกรมเมทรี · ผังแม่บท · วิเคราะห์ภูมิประเทศ', 'Фотограмметрия · Мастер-план · Анализ рельефа'),
+    ('k', 'panoPoint', '360° view · point {n}', 'มุมมอง 360° · จุดที่ {n}', 'Вид 360° · точка {n}'),
+    ('k', 'panoPrev', 'Previous point', 'จุดก่อนหน้า', 'Предыдущая точка'),
+    ('k', 'panoNext', 'Next point', 'จุดถัดไป', 'Следующая точка'),
+    ('k', 'panoLoading', 'Loading panorama', 'กำลังโหลดภาพพาโนรามา', 'Загрузка панорамы'),
+    ('k', 'panoHint', 'Drag to look around · scroll or pinch to zoom', 'ลากเพื่อมองรอบ · เลื่อนหรือจีบนิ้วเพื่อซูม', 'Потяните, чтобы осмотреться · колесо или щипок — зум'),
+    ('k', 'modeModel', '3D model', 'โมเดล 3 มิติ', '3D-модель'),
+    ('k', 'modePano', '360° views', 'มุมมอง 360°', 'Виды 360°'),
+    ('k', 'panoMap', 'Viewpoint map', 'แผนที่จุดชมวิว', 'Карта точек обзора'),
+    ('s', '<span class="vind"></span>360° points</button>', '<span class="vind"></span>จุด 360°</button>', '<span class="vind"></span>Точки 360°</button>'),
+    ('s', '<span class="vind"></span>360° photo</button>', '<span class="vind"></span>ภาพ 360°</button>', '<span class="vind"></span>Фото 360°</button>'),
+    ('s', 'data-el="startPano">360° views</button>', 'data-el="startPano">มุมมอง 360°</button>', 'data-el="startPano">Виды 360°</button>'),
 ]
 
 

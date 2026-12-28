@@ -49,6 +49,8 @@ document.querySelectorAll("[data-viewer]").forEach(function (root) {
   }
 
   if (start) start.addEventListener("click", launch);
+  const startPano = root.querySelector('[data-el="startPano"]');
+  if (startPano) startPano.addEventListener("click", function () { root.dataset.startView = "360"; launch(); });
   if (maxBtn) maxBtn.addEventListener("click", function () { setMax(!root.classList.contains("is-max")); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && root.classList.contains("is-max")) setMax(false);
