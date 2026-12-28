@@ -1081,3 +1081,9 @@ a.scan-card__media{text-decoration:none}
   body.nav-open{overflow:hidden}
 }
 @media(min-width:1001px){.mobile-nav{display:none}}
+
+/* project page: stacked plan drawings */
+.plan-fig{margin:0 0 var(--space-6)}
+.plan-fig a{display:block;border:1px solid var(--border-faint)}
+.plan-fig img{display:block;width:100%;height:auto}
+.plan-fig figcaption{margin-top:var(--space-3);font-family:var(--font-information);font-size:var(--type-body-sm);color:var(--fg-secondary);letter-spacing:var(--tracking-data)}

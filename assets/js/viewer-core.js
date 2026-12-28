@@ -350,7 +350,7 @@ export async function createViewer(root) {
     const L = $("legend"), rng = U.uMaxY.value - U.uMinY.value, m = t("unitM"); let h = "";
     if (state.boundary) h += '<div class="vlegend__line"><i class="vlegend__swatch" style="background:var(--boundary-approximate)"></i><span>' + t("legBoundary") + "</span></div>";
     if (state.units) h += '<div class="vlegend__line"><i class="vlegend__swatch" style="background:#E6E2DA"></i><span>' + t("legUnits") + "</span></div>";
-    if (state.survey) h += '<div class="vlegend__line"><i class="vlegend__swatch" style="background:#E040FB"></i><span>' + t("legSurvey") + "</span></div>";
+    if (state.survey) h += '<div class="vlegend__line"><i class="vlegend__swatch" style="background:' + (ds.overlayColor || "#E040FB") + '"></i><span>' + t("legSurvey") + "</span></div>";
     const sep = () => (h ? '<div class="vlegend__sep"></div>' : "");
     if (state.mode === 1) {
       h += sep() + "<h4>" + t("legElev") + '</h4><div class="vlegend__ramp" style="background:var(--elev-ramp)"></div>' +
