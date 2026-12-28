@@ -480,7 +480,14 @@ export async function createViewer(root) {
     const mat = new THREE.MeshStandardMaterial({ color: 0xE6E2DA, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
     const loadUnits = () => unitsLoading || (unitsLoading = loadGLTF(SITE.units, () => {}).then(gl => {
       unitsObj = gl.scene;
-      unitsObj.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = o.receiveShadow = true; } });
+      unitsObj.traverse(o => {
+        if (!o.isMesh) return;
+        // materials named v_* carry the villa colours from the export; anything else gets the plain massing look
+        if (!o.material.name.startsWith("v_")) o.material = mat;
+        const glass = o.material.name === "v_glass";
+        if (glass) o.material.depthWrite = false;
+        o.castShadow = !glass && o.material.name !== "v_water"; o.receiveShadow = true;
+      });
       world.add(unitsObj);
     }).catch(e => { unitsLoading = null; console.error(e); }));
     tUnits.onclick = async () => {

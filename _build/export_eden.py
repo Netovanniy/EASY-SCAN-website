@@ -3,7 +3,7 @@
 Run:  Blender -b "<...>/SAMUI 26 DEC.blend" --factory-startup --python _build/export_eden.py
 
 Writes assets/models/eden/drone.glb (DRONE + BOUNDARY, photo texture only) and
-units.glb (the villa instances V1/V2/V3 joined into one mesh).
+units.glb (the villa types V1/V2/V3 with flat colours, instanced 65 times).
 After re-exporting, bump the ?v= of data-drone / data-units in projects/eden.html.
 """
 import os
@@ -46,39 +46,121 @@ def baked(src, name, world, col):
     return o
 
 
-# --- villa instances -> one mesh ------------------------------------------------
-ucol = fresh("web_units")
-parts = []
-# Web massing: window frames (wireframe/bevel) collapse to flat glazing panes and the
-# skin-modifier trellis is dropped, otherwise 65 villas weigh 14 MB. The .blend is not saved.
-for name in ("V1", "V2", "V3"):
+# --- villas: three coloured prototypes, instanced 65 times ------------------------
+# Flat colours sampled from the textures / colorize values of the source materials.
+# The viewer keeps materials whose name starts with "v_"; v_glass is see-through.
+PALETTE = {
+    "v_concrete": ("#d6d3cc", 1.0),   # walls, terraces, soffits
+    "v_wood": ("#9d8166", 1.0),       # parquet
+    "v_slate": ("#3b3f3e", 1.0),      # roof tiles
+    "v_tile": ("#5aaed0", 1.0),       # pool mosaic
+    "v_post": ("#6c4b1f", 1.0),       # pergola posts
+    "v_frame": ("#1d1a16", 1.0),      # window frames
+    "v_glass": ("#a9d2df", 0.22),
+    "v_water": ("#3fb6da", 0.85),     # not in the .blend: without it the scanned ground shows inside the basins
+}
+SOURCE = (("Straight Parquet", "v_wood"), ("Slate Roof", "v_slate"), ("Square Blue", "v_tile"),
+          ("Concrete 002_05k.001", "v_post"), ("Concrete 002_05k.003", "v_frame"), ("Glass", "v_glass"),
+          ("Concrete", "v_concrete"))
+
+
+def lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def water(src, world, col):
+    """Flat water surface just below the rim, shaped like the pool floor."""
+    pts = [world @ v.co for v in src.data.vertices]
+    low, rim = min(p.z for p in pts), max(p.z for p in pts)
+    verts, faces = [], []
+    for f in src.data.polygons:
+        if all(pts[i].z < low + 0.05 for i in f.vertices):
+            faces.append(range(len(verts), len(verts) + len(f.vertices)))
+            verts.extend((pts[i].x, pts[i].y, rim - 0.12) for i in f.vertices)
+    me = bpy.data.meshes.new("water")
+    me.from_pydata(verts, [], [list(f) for f in faces])
+    o = bpy.data.objects.new("water", me)
+    col.objects.link(o)
+    return o
+
+
+def flat(name):
+    hexa, alpha = PALETTE[name]
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = [lin(int(hexa[i:i + 2], 16) / 255) for i in (1, 3, 5)] + [1]
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = 0.08 if name == "v_glass" else 0.85
+    bsdf.inputs["Alpha"].default_value = alpha
+    if alpha < 1:
+        mat.surface_render_method = "BLENDED"
+    mat.use_backface_culling = False
+    return mat
+
+
+flats = {n: flat(n) for n in PALETTE}
+NAMES = ("V1", "V2", "V3")
+# Bevel only multiplies polygons. The "Auto Smooth" node group on the V2 window frames
+# evaluates to an empty mesh headless, so it is switched off too. The .blend is not saved.
+for name in NAMES:
     for o in bpy.data.collections[name].all_objects:
         for mod in o.modifiers:
-            if mod.type in ("WIREFRAME", "BEVEL", "SKIN"):
+            if mod.type == "BEVEL" or (mod.type == "NODES" and mod.node_group and mod.node_group.name == "Auto Smooth"):
                 mod.show_viewport = False
 bpy.context.view_layer.update()
-for e in [o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection
-          and o.instance_collection.name in ("V1", "V2", "V3")]:
-    c = e.instance_collection
-    base = e.matrix_world @ Matrix.Translation(-c.instance_offset)
+
+ucol = fresh("web_units")
+protos = {}
+for name in NAMES:
+    c = bpy.data.collections[name]
+    local = Matrix.Translation(-c.instance_offset)
+    parts = []
     for m in c.all_objects:
-        if m.type == "MESH":
-            parts.append(baked(m, "part", base @ m.matrix_world, ucol))
-count = len([o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection
-             and o.instance_collection.name in ("V1", "V2", "V3")])
-for p in parts:
-    p.data.materials.clear()
-    for uv in list(p.data.uv_layers):
-        p.data.uv_layers.remove(uv)
-bpy.ops.object.select_all(action="DESELECT")
-for p in parts:
-    p.select_set(True)
-bpy.context.view_layer.objects.active = parts[0]
-bpy.ops.object.join()
-units = bpy.context.view_layer.objects.active
-units.name = "UNITS"
-export([units], os.path.join(OUT, "units.glb"), export_materials="NONE", export_texcoords=False)
-print("VILLAS", count)
+        if m.type != "MESH":
+            continue
+        p = baked(m, "part", local @ m.matrix_world, ucol)
+        used = [next((new for old, new in SOURCE if mat and mat.name.startswith(old)), "v_concrete")
+                for mat in p.data.materials] or ["v_concrete"]
+        index = [min(f.material_index, len(used) - 1) for f in p.data.polygons]
+        p.data.materials.clear()
+        for n in PALETTE:
+            p.data.materials.append(flats[n])
+        order = list(PALETTE)
+        for f, i in zip(p.data.polygons, index):
+            f.material_index = order.index(used[i])
+        for uv in list(p.data.uv_layers):
+            p.data.uv_layers.remove(uv)
+        parts.append(p)
+        if m.name.startswith("pool"):
+            w = water(m, local @ m.matrix_world, ucol)
+            for n in PALETTE:
+                w.data.materials.append(flats[n])
+            for f in w.data.polygons:
+                f.material_index = list(PALETTE).index("v_water")
+            parts.append(w)
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    joined = bpy.context.view_layer.objects.active
+    protos[name] = joined.data
+    protos[name].name = "villa_" + name
+    print("PROTO", name, len(protos[name].polygons), "faces")
+    bpy.data.objects.remove(joined)
+
+villas = []
+for e in [o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection
+          and o.instance_collection.name in NAMES]:
+    o = bpy.data.objects.new("UNIT", protos[e.instance_collection.name])   # linked data -> one glTF mesh
+    ucol.objects.link(o)
+    o.matrix_world = e.matrix_world.copy()
+    villas.append((o, e.matrix_world.copy()))
+bpy.context.view_layer.update()
+err = max(abs(o.matrix_world[r][c] - m[r][c]) for o, m in villas for r in range(4) for c in range(4))
+export([o for o, _ in villas], os.path.join(OUT, "units.glb"), export_texcoords=False)
+print("VILLAS", len(villas), "mirrored", sum(m.determinant() < 0 for _, m in villas), "transform error", round(err, 4))
 
 # --- terrain + plot boundary ----------------------------------------------------
 src = {n: bpy.data.objects[n] for n in ("DRONE", "BOUNDARY")}
