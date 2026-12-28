@@ -36,7 +36,7 @@ function sphere(nu = 96, nv = 48) {
 const el = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (tag === "button") n.type = "button"; if (parent) parent.appendChild(n); return n; };
 const svg = (tag, attrs, parent) => { const n = document.createElementNS(SVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
 
-export async function createPanos({ root, canvas, world, url, t, start, outline, toggle, photoToggle, lookAt, onChange }) {
+export async function createPanos({ root, canvas, world, url, t, start, outline, mapDown, toggle, photoToggle, lookAt, onChange }) {
   const points = await (await fetch(url)).json();
   const ui = root.querySelector(".viewer__ui");
   const cam = new THREE.PerspectiveCamera(75, 1, 0.1, 2000);
@@ -95,20 +95,32 @@ export async function createPanos({ root, canvas, world, url, t, start, outline,
   arrow(t("panoNext"), "›", 1);
   list.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
-  /* ---------- north-up map with the viewing direction ---------- */
+  /* ---------- map with the viewing direction ----------
+     North-up, unless data-map-down names a point to put at the bottom (the lowest ground). */
   const map = el("div", "vpanel vpano-map", ui);
   const caption = el("p", "", map); caption.setAttribute("aria-live", "polite");
   const spots = points.map((p, i) => where(i));
   const all = spots.concat(outline);
-  const xs = all.map(v => v.x), zs = all.map(v => v.z);
+  const mid = list => (Math.min(...list) + Math.max(...list)) / 2;
+  const cx = mid(spots.map(v => v.x)), cz = mid(spots.map(v => v.z));
+  const low = spots[points.findIndex(p => p.n === mapDown)];
+  const turn = low ? Math.PI / 2 - Math.atan2(low.z - cz, low.x - cx) : 0; // clockwise on screen
+  const turned = all.map(v => ({ x: cx + (v.x - cx) * Math.cos(turn) - (v.z - cz) * Math.sin(turn), z: cz + (v.x - cx) * Math.sin(turn) + (v.z - cz) * Math.cos(turn) }));
+  const xs = turned.map(v => v.x), zs = turned.map(v => v.z);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), size = Math.max(x1 - x0, z1 - z0), pad = size * 0.07;
   const sheet = svg("svg", { viewBox: [x0 - pad, z0 - pad, x1 - x0 + 2 * pad, z1 - z0 + 2 * pad].join(" "), role: "group", "aria-label": t("panoMap") }, map);
+  const north = svg("svg", { viewBox: "-16 -16 32 32", class: "vpano-map__north", "aria-hidden": "true" }, map);
+  const needle = svg("g", { transform: "rotate(" + (turn / rad).toFixed(1) + ")" }, north);
+  svg("path", { d: "M0 -7L4 5L0 2.5L-4 5Z" }, needle);
+  // the letter rides past the arrow tip but stays upright
+  svg("text", { x: 0, y: -8.5, "text-anchor": "middle", transform: "rotate(" + (-turn / rad).toFixed(1) + " 0 -11.5)" }, needle).textContent = "N";
+  const plan = svg("g", { transform: "rotate(" + (turn / rad).toFixed(2) + " " + cx.toFixed(2) + " " + cz.toFixed(2) + ")" }, sheet);
   let d = "";
   for (let i = 0; i + 1 < outline.length; i += 2) d += "M" + outline[i].x.toFixed(1) + " " + outline[i].z.toFixed(1) + "L" + outline[i + 1].x.toFixed(1) + " " + outline[i + 1].z.toFixed(1);
-  svg("path", { d, class: "vpano-map__edge" }, sheet);
-  const cone = svg("path", { class: "vpano-map__cone" }, sheet);
+  svg("path", { d, class: "vpano-map__edge" }, plan);
+  const cone = svg("path", { class: "vpano-map__cone" }, plan);
   const pins = points.map((p, i) => {
-    const g = svg("g", { class: "vpano-map__pin", tabindex: "0", role: "button", "aria-label": t("panoPoint", { n: p.n }) }, sheet);
+    const g = svg("g", { class: "vpano-map__pin", tabindex: "0", role: "button", "aria-label": t("panoPoint", { n: p.n }) }, plan);
     svg("circle", { cx: spots[i].x, cy: spots[i].z, r: size * 0.022 }, g);
     g.addEventListener("click", () => open(i));
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); } });

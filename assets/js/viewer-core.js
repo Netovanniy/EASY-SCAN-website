@@ -608,7 +608,7 @@ export async function createViewer(root) {
     };
     root.classList.add("has-panos");
     import("./viewer-panos.js" + new URL(import.meta.url).search)
-      .then(m => m.createPanos({ root, canvas, world, url: SITE.panos, t, start: +ds.panoStart || 1, outline,
+      .then(m => m.createPanos({ root, canvas, world, url: SITE.panos, t, start: +ds.panoStart || 1, outline, mapDown: +ds.mapDown || 0,
         toggle: $("tPanos"), photoToggle: $("tPhoto"), lookAt: () => center.clone(), onChange: onPano }))
       .then(p => { panos = p; api.panos = p; if (ds.startView === "360") p.openDefault(); })
       .catch(e => console.error(e));

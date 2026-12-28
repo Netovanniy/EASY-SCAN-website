@@ -111,9 +111,11 @@ body.viewer-max{overflow:hidden}
 .vpano-thumb:hover{opacity:1}
 .vpano-thumb[aria-current="true"]{opacity:1;border-color:var(--accent-scan);box-shadow:0 0 0 1px var(--accent-scan)}
 .vpano-thumb[aria-current="true"] b{color:var(--accent-scan)}
-.vpano-map{position:absolute;left:16px;top:96px;width:208px;padding:10px;display:none}
+.vpano-map{position:absolute;left:16px;top:96px;width:168px;padding:10px;display:none}
 .vpano-map p{margin:0 0 6px;font-family:var(--font-information);font-size:var(--type-data-sm);color:var(--fg-secondary)}
-.vpano-map svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.vpano-map > svg:not(.vpano-map__north){display:block;width:100%;height:clamp(220px,42vh,340px);overflow:visible}
+.vpano-map__north{position:absolute;right:4px;bottom:4px;width:44px;height:44px;fill:var(--fg-primary);pointer-events:none}
+.vpano-map__north text{font-family:var(--font-information);font-size:8px}
 .vpano-map__edge{fill:none;stroke:var(--boundary-approximate);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.6}
 .vpano-map__cone{fill:var(--accent-scan);opacity:.3}
 .vpano-map__pin{cursor:pointer;outline:none}
@@ -133,7 +135,8 @@ body.viewer-max{overflow:hidden}
 @container viewer (max-width:760px){
   .vmode{top:86px;left:14px;transform:none}
   .viewer.has-panos .vlegend{top:140px}
-  .vpano-map{top:140px;left:14px;width:132px;padding:8px}
+  .vpano-map{top:140px;left:14px;width:116px;padding:8px}
+  .vpano-map > svg:not(.vpano-map__north){height:200px}
   .vpano-map p{font-size:.625rem}
   .vpano-strip{left:8px;right:8px;bottom:8px}
   .vpano-arrow{display:none}
